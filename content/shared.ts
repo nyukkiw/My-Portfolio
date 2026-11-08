@@ -3,7 +3,9 @@
 // Alamat email dipecah agar tidak muncul utuh di HTML (lebih sulit dipanen bot).
 export const emailUser = "valentinobanyu0";
 export const emailDomain = "gmail.com";
-export const githubUrl = "https://github.com/nyukkiw";
+// Alamat produksi (tanpa garis miring akhir). Dipakai metadataBase, robots, dan sitemap.
+export const siteUrl = "https://www.nyulife.site";
+export const githubUrl ="https://github.com/nyukkiw";
 export const instagramUrl = "https://www.instagram.com/appbuilder.nyu/";
 export const linkedinUrl = "https://www.linkedin.com/in/valentino-banyu-756752311/";
 

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
 import { getContent } from "@/content";
+import { siteUrl } from "@/content/shared";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -19,14 +20,14 @@ export async function generateStaticParams() {
   return [{ lang: [] }, { lang: ["en"] }];
 }
 
-// Alamat produksi (EdgeOne Pages). Ubah di sini jika domain berganti; dipakai agar
-// URL Open Graph/gambar preview menjadi absolut.
+// Alamat produksi ada di siteUrl (content/shared.ts); dipakai agar URL Open Graph/gambar
+// preview dan canonical menjadi absolut.
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getContent();
   const canonical = content.lang === "en" ? "/en" : "/";
 
   return {
-    metadataBase: new URL("https://portfolio-website-trfupfoq.edgeone.dev"),
+    metadataBase: new URL(siteUrl),
     title: content.site.title,
     description: content.site.description,
     alternates: {
