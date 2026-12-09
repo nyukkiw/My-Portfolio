@@ -397,6 +397,10 @@ export const id = {
       empty: "Belum ada komentar. Jadilah yang pertama.",
       error: "Komentar belum bisa dimuat.",
       anonymous: "Anonim",
+      pause: "Jeda",
+      play: "Putar",
+      showAll: "Lihat semua komentar",
+      showMarquee: "Tampilan geser",
     },
   },
   contact: {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { MoonIcon, SunIcon } from "./icons";
 
 type Theme = "light" | "dark";
@@ -47,14 +48,49 @@ export function ThemeToggle({ toLightLabel, toDarkLabel }: Props) {
     document.documentElement.dataset.theme = storedTheme() ?? systemTheme();
   }, []);
 
-  function toggle() {
+  function toggle(event: React.MouseEvent<HTMLButtonElement>) {
     const next: Theme = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* pilihan tidak bisa disimpan, tema tetap berganti untuk sesi ini */
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        /* pilihan tidak bisa disimpan, tema tetap berganti untuk sesi ini */
+      }
+    };
+
+    // Tanpa dukungan View Transitions, atau pengguna memilih reduced-motion: ganti langsung.
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduced) {
+      apply();
+      return;
     }
+
+    // Lingkaran tema baru membesar dari titik tengah tombol sampai menutup layar.
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    const transition = document.startViewTransition(() => flushSync(apply));
+    void transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 500,
+          easing: "ease-in-out",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    });
   }
 
   // Ikon menunjukkan tema tujuan: matahari saat gelap (ke terang), bulan saat terang (ke gelap).

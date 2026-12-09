@@ -35,6 +35,8 @@
   --space-section: 4rem;
   /* Glow aksen (satu tempat saja); dimatikan di mode terang */
   --glow: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  /* Latar: cahaya samar di atas halaman (lihat body::before) */
+  --bg-glow: color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 /*
@@ -57,6 +59,7 @@
   --color-destructive: #b91c1c;
   --color-ring: #0e7490;
   --glow: transparent;
+  --bg-glow: transparent;
 }
 
 @media (min-width: 768px) {
@@ -73,6 +76,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Latar eksplisit di root agar snapshot tema lama opak saat transisi ganti tema */
+  background-color: var(--color-background);
 }
 
 /*
@@ -90,11 +95,24 @@ section[id] {
 }
 
 body {
-  background: var(--color-background);
+  /* Latar halaman ada di html (lihat atas); body transparan agar particles dan glow z-index -1 terlihat */
   color: var(--color-foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
+}
+
+/*
+ * Latar dekoratif: cahaya cyan samar di atas halaman (statis, satu lapisan fixed).
+ * Titik-titik melayang digambar oleh components/Particles.tsx di atas lapisan ini.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(ellipse 70% 45% at 50% 0%, var(--bg-glow), transparent 70%);
 }
 
 ::selection {
@@ -193,9 +211,68 @@ body {
   animation: blink 1.1s steps(1) infinite;
 }
 
+/* Ganti tema: hanya reveal melingkar (lihat ThemeToggle.tsx), tanpa crossfade bawaan browser */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Marquee komentar: hanya transform (translateX). Isi diduplikasi, jadi geser -50% = satu putaran. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 60s linear infinite;
+}
+
+.marquee-reverse {
+  animation-direction: reverse;
+}
+
+.marquee:hover .marquee-track,
+.marquee[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* Tanpa gerak: baris bisa digeser manual, salinan untuk loop disembunyikan */
+  .marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee-track {
+    animation: none;
+    width: auto;
+  }
+
+  .marquee-dup {
+    display: none;
   }
 
   .cursor-blink {

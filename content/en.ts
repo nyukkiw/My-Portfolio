@@ -378,6 +378,10 @@ export const en: Content = {
       empty: "No comments yet. Be the first.",
       error: "Comments could not be loaded.",
       anonymous: "Anonymous",
+      pause: "Pause",
+      play: "Play",
+      showAll: "Show all comments",
+      showMarquee: "Scrolling view",
     },
   },
   contact: {

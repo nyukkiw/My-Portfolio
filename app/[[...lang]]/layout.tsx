@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
 import { MotionProvider } from "@/components/MotionProvider";
+import { Particles } from "@/components/Particles";
 import { getContent } from "@/content";
 import { siteUrl } from "@/content/shared";
 import "../globals.css";
@@ -92,6 +93,7 @@ export default async function RootLayout({
         <a href="#konten" className="skip-link">
           {content.skipLink}
         </a>
+        <Particles />
         <JsonLd />
         <MotionProvider>{children}</MotionProvider>
       </body>
